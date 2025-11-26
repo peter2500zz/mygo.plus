@@ -1,5 +1,12 @@
+favicon:
+  /img/me.png
+
 navbar:
   blog_title: Baro my GO plus!
+  menu:
+    - { key: 'home', link: '/', icon: 'iconfont icon-home-fill' }
+    - { key: 'tag', link: '/tags/', icon: 'iconfont icon-tags-fill' }
+    - { key: 'about', link: '/about/', icon: 'iconfont icon-user-fill' }
 
 about:
   avatar: /img/me.png
@@ -7,12 +14,21 @@ about:
   intro: "error[E0277]: the size for values of type `life` cannot be known at compilation time"
   icons:
     - { class: 'iconfont icon-github-fill', link: 'https://github.com/peter2500zz' }
+    - { class: 'iconfont icon-bilibili', link: 'https://space.bilibili.com/210163572' }
+    - { class: 'iconfont icon-steam', link: 'https://steamcommunity.com/profiles/76561198428849091/' }
     # - { class: 'iconfont icon-wechat-fill', qrcode: '/img/favicon.png' }
+
+fun_features:
+  typing: # 为 subtitle 添加打字机效果
+    enable: true
+    typeSpeed: 30 # 打印速度
+    # cursorChar: "_" # 游标字符
+    # loop: false # 是否循环播放效果
 
 index:
   slogan:
     enable: true
-    text: 写点什么，或者什么都不写
+    text: let me see what spring is like on jupiter and mars.
     # api:
     #   enable: false
     #   url: "https://v1.hitokoto.cn/"
