@@ -6,6 +6,7 @@ navbar:
   menu:
     - { key: 'home', link: '/', icon: 'iconfont icon-home-fill' }
     - { key: 'tag', link: '/tags/', icon: 'iconfont icon-tags-fill' }
+    - { key: '信箱', link: 'https://echo.mygo.plus', icon: 'iconfont icon-mail' }
     - { key: 'links', link: '/links/', icon: 'iconfont icon-link-fill' }
     - { key: 'about', link: '/about/', icon: 'iconfont icon-user-fill' }
 
@@ -19,17 +20,17 @@ about:
     - { class: 'iconfont icon-steam', link: 'https://steamcommunity.com/profiles/76561198428849091/' }
     # - { class: 'iconfont icon-wechat-fill', qrcode: '/img/favicon.png' }
 
-fun_features:
-  typing: # 为 subtitle 添加打字机效果
-    enable: true
-    typeSpeed: 30 # 打印速度
-    # cursorChar: "_" # 游标字符
-    # loop: false # 是否循环播放效果
+# fun_features:
+#   typing: # 为 subtitle 添加打字机效果
+#     enable: true
+#     typeSpeed: 70 # 打印速度
+#     # cursorChar: "_" # 游标字符
+#     # loop: false # 是否循环播放效果
 
 index:
   slogan:
     enable: true
-    text: let me see what spring is like on jupiter and mars.
+    text: 火星上有什么？
     # api:
     #   enable: false
     #   url: "https://v1.hitokoto.cn/"
