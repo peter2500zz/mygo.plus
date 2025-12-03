@@ -1,23 +1,39 @@
-favicon:
-  /img/me.png
+favicon: /img/me.png
+
+custom_css:
+  - https://cdn.jsdelivr.net/npm/@mdi/font/css/materialdesignicons.min.css
+  - /css/admonition.css
 
 navbar:
   blog_title: Baro my GO plus!
   menu:
-    - { key: 'home', link: '/', icon: 'iconfont icon-home-fill' }
-    - { key: 'tag', link: '/tags/', icon: 'iconfont icon-tags-fill' }
-    - { key: '信箱', link: 'https://echo.mygo.plus', icon: 'iconfont icon-mail' }
-    - { key: 'links', link: '/links/', icon: 'iconfont icon-link-fill' }
-    - { key: 'about', link: '/about/', icon: 'iconfont icon-user-fill' }
+    - { key: "home", link: "/", icon: "iconfont icon-home-fill" }
+    - { key: "tag", link: "/tags/", icon: "iconfont icon-tags-fill" }
+    - {
+        key: "信箱",
+        link: "https://echo.mygo.plus",
+        icon: "iconfont icon-mail",
+      }
+    - { key: "links", link: "/links/", icon: "iconfont icon-link-fill" }
+    - { key: "about", link: "/about/", icon: "iconfont icon-user-fill" }
 
 about:
   avatar: /img/me.png
   name: "Peter Shen"
   intro: "error[E0277]: the size for values of type `life` cannot be known at compilation time"
   icons:
-    - { class: 'iconfont icon-github-fill', link: 'https://github.com/peter2500zz' }
-    - { class: 'iconfont icon-bilibili', link: 'https://space.bilibili.com/210163572' }
-    - { class: 'iconfont icon-steam', link: 'https://steamcommunity.com/profiles/76561198428849091/' }
+    - {
+        class: "iconfont icon-github-fill",
+        link: "https://github.com/peter2500zz",
+      }
+    - {
+        class: "iconfont icon-bilibili",
+        link: "https://space.bilibili.com/210163572",
+      }
+    - {
+        class: "iconfont icon-steam",
+        link: "https://steamcommunity.com/profiles/76561198428849091/",
+      }
     # - { class: 'iconfont icon-wechat-fill', qrcode: '/img/favicon.png' }
 
 # fun_features:
@@ -41,15 +57,15 @@ index:
 links:
   items:
     - {
-      title: '梦都',
-      intro: '地瓜盒',
-      link: 'https://www.kwymengdu.online/',
-      avatar: 'https://avatars.githubusercontent.com/u/202890051'
-    }
+        title: "梦都",
+        intro: "地瓜盒",
+        link: "https://www.kwymengdu.online/",
+        avatar: "https://avatars.githubusercontent.com/u/202890051",
+      }
     - {
-      title: 'milkcandy',
-      intro: '奶糖の糖袋子',
-      link: 'https://www.milkcandy.online/',
-      avatar: 'https://www.milkcandy.online/usr/uploads/2023/12/1101924578.jpg'
-    }
+        title: "milkcandy",
+        intro: "奶糖の糖袋子",
+        link: "https://www.milkcandy.online/",
+        avatar: "https://www.milkcandy.online/usr/uploads/2023/12/1101924578.jpg",
+      }
   default_avatar: /img/avatar.png
