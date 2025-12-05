@@ -5,16 +5,18 @@ tags:
   - 内存
   - Hook
 lang: zh
-date: 2025-12-03 19:56:55
+date: 2025-12-06 00:25:55
 banner_img: img/hexo-post-pvz-modify-bg.png
 ---
 
 
-借助 钩子(Hook) 技术实现植物生产大阳光和点击生成僵尸。
+借助钩子(Hook)[^1]技术实现**植物生产大阳光**和**点击生成僵尸**。
 
 pvz 修改器一般使用 C/C++ 写，得益于这两种语言和内存的直接交互，写起来很轻松。不过我这次想用 Rust 试试看。
 
 <!-- more -->
+
+顺带一提封面图是真的，这是我以前用 C++ 学 hook 技术时[整的活](https://github.com/peter2500zz/rev-PVZ)，这框真帅吧
 
 ## 关于本文
 
@@ -33,11 +35,13 @@ pvz 修改器一般使用 C/C++ 写，得益于这两种语言和内存的直接
 
     阅读、学习或尝试使用本文所述技术产生的一切后果与法律责任，均由读者自行承担
 
+本文所有的代码都已开源至[我的Github仓库](https://github.com/peter2500zz/pvz_mod)，可能存在修改的部分
+
+如果你不会写 Rust，但会写 C/C++，其实也可以尝试着看看这篇文章，毕竟 `MinHook` 就是 C 的库，其中的编写理念是一致的
+
 ## 准备工作
 
-这次选择在启动时就带着我的 DLL 运行，相比 `CreateRemoteThread` 不用专门申请一块内存放我的代码，而且可以比程序初始化还早进行注入。
-
-pvz 版本使用 v1.0.0.1051，这个版本在网上有许多逆向的信息，包括一份[很完整的函数表](https://func.dyj333.cn/)和里面[数据结构的偏移表](https://wiki.pvz1.com/doku.php?id=%E6%8A%80%E6%9C%AF:%E5%86%85%E5%AD%98%E5%9F%BA%E5%9D%80)。
+pvz 版本使用 v1.0.0.1051，这个版本在网上有许多逆向的信息，包括一份很完整的函数表[^2]和里面数据结构的偏移表[^3]。
 
 ### 创建项目
 
@@ -75,11 +79,11 @@ windows = { version = "0.62.2", features = ["Win32_System_Console"] }
 target = "i686-pc-windows-msvc"
 ```
 
-### 实现调用约定
+### 实现函数入口
 
-为了让 DLL 可以主动下钩子，需要一个 DLL 的主函数来让系统知道加载的时候需要执行它
+为了让 DLL 可以主动下钩子[^4]，需要一个 DLL 的主函数来让系统知道加载的时候需要执行它
 
-根据 Windows 的约定，我们需要一个导出为 `DllMain` 的函数
+根据 Windows 的约定[^5]，我们需要一个导出为 `DllMain` 的函数
 
 ```Rust
 use std::ffi::c_void;
@@ -148,7 +152,7 @@ int my_cool_func(int a, int b) {
 
 ### 找到下钩点
 
-查询函数表，可以找到在游戏关卡内生成掉落物的函数签名
+查询函数表，可以找到在游戏关卡内生成掉落物的函数签名[^6]
 
 ![别问我是怎么知道是这个函数的，问就是 try it](hexo-post-pvz-modify-add-coin-func.png)
 
@@ -158,7 +162,7 @@ int my_cool_func(int a, int b) {
 
     实际上正确的参数应该倒过来看，比如这个例子里除了 this，第一个参数应该是 theX
 
-    这是由于调用约定中参数从右往左入栈，网站倒过来写某种程度上来说是方便手动调用
+    这是由于调用约定[^7]中参数从右往左入栈，网站倒过来写某种程度上来说是方便手动调用
 
 写两个用于表示函数签名和地址的变量，以及一个存放这个函数被钩后地址的全局变量
 
@@ -185,7 +189,7 @@ static mut ORIGINAL_BOARD_ADDCOIN: Option<BoardAddCoin> = None;
 
 如果我们希望劫持这个函数，且不打算让程序死掉的话，最好正确接收函数的所有参数
 
-还记得上面的签名定义吗？先创造一个一样的函数
+还记得上面的签名定义吗？先创造一个签名相同的函数
 
 ```Rust
 use std::ffi::c_void;
@@ -230,9 +234,9 @@ pub fn init_hooks() -> Result<()> {
 
 !!!anote "create_hook 做了什么？"
 
-    在计算机里，cpu 只能执行指令，简单来讲也就是汇编代码
+    在计算机里，cpu 只能执行特定的二进制操作指令，常用汇编代码助记与表示
 
-    所有的函数都会被编码成一大堆汇编代码来给 cpu 执行
+    所有的函数都会被编码成一大堆操作指令来给 cpu 执行
 
     create_hook 会根据你给定的函数地址，从那个地址后裁出一段最小的、足够一个跳转指令的区域，然后保存被裁出的内容
 
@@ -260,7 +264,17 @@ cargo build
 
     如果你找不到一个合适的选择，可以试试我的项目 [Hexphage](https://github.com/peter2500zz/hexphage)
 
-    这是一个轻量级的 DLL 注入器，且使用 yaml 进行人类友好的配置
+    这是一个轻量级的 DLL 注入器，使用 yaml 进行人类友好的配置，而且能在主程序启动前就进行注入
+
+#### 使用其他 DLL 注入器
+
+!!!attention
+    
+    请注意使用 DLL 注入器存在风险，请确保你信任程序来源
+
+你可以通过搜索引擎搜索一些 DLL 注入器，它们的注入方法基本都大同小异，选择一个进程或者程序，然后选一个 DLL，点击注入按钮之类的
+
+#### 使用 Hexphage
 
 假设你选择使用 Hexphage（如果是这样非常感谢你愿意试试）
 
@@ -276,7 +290,9 @@ dlls:
   - pvz_mod.dll
 ```
 
-双击 `hexphage.exe` 启动游戏，找一个能生产阳光的向日葵或者阳光菇，看着它变亮，然后生产阳光……吗？
+#### 启动游戏
+
+用你选择的注入器启动游戏（别忘了带上这个 DLL），找一个能生产阳光的向日葵或者阳光菇，看着它变亮，然后生产阳光……吗？
 
 ### 我阳光呢？
 
@@ -363,30 +379,25 @@ extern "thiscall" fn board_add_coin(
 
 或者你想的话，当然可以把阳光改成钻石！
 
-![现在谁是疯狂戴夫？](hexo-post-pvz-modify-better-than-sun.png)
+![现在谁才是疯狂戴夫？](hexo-post-pvz-modify-better-than-sun.png)
 
 ## 更复杂一点的注入
 
-对于常规函数，一般只需要编写一个[调用约定](https://baike.baidu.com/item/函数调用约定/3306047)和函数签名（主要关注接受的参数和返回值）相同的函数，就可以直接进行 hook
+对于常规函数，一般只需要编写一个调用约定和函数签名（主要关注接受的参数和返回值）相同的函数，就可以直接进行 hook
 
 ### 把僵尸塞进游戏需要哪几步？
 
-这次我们的目标就设定在按下一个键，就在鼠标位置刷出一只普通僵尸。
+这次我们的目标就设定为按下一个键，就刷出一只普通僵尸。
 
-这么想来，就需要知道什么时候按下了键，鼠标的位置在哪里，怎么刷出一只僵尸
+这么想来，就需要知道什么时候按下了键，以及怎么刷出一只僵尸
 
 其实直接用 `Windows.h` 的按键监听回调也可以实现按键的监听，不过这次不使用这个方法
 
-### 得知按下了什么键
+### 按下了吗？如按
 
-pvz 中有许多会因为按键按下而被触发的函数，这里我们主要看这两个
+pvz 中有许多会因为按键按下而被触发的函数，这里我们主要看这个函数
 
-```C++
-Board::KeyDown(ecx = Board* this, KeyCode theKey)
-Sexy::WidgetManager::KeyDown(eax = WidgetManager * this, ecx = KeyCode key)
-```
-
-#### Board::KeyDown
+![这个函数并不在意你是薄膜键盘还是机械键盘](hexo-post-pvz-modify-keydown.png)
 
 通过观察函数的参数，第一个从 `ecx` 寄存器传递，其他的通过栈传递，说明这是一个 `thiscall` 调用约定的类成员函数
 
@@ -442,171 +453,6 @@ pub fn init_hooks() -> Result<()> {
 问题来了，我要怎么知道我按没按下呢？或者我怎么测试我hook成功了没？这个问题将在下文解决。
 
 顺带一提，`Board` 类表示一个关卡，`Board::KeyDown` 实际上完美符合我们需要监听关卡内按键按下的需求
-
-#### Sexy::WidgetManager::KeyDown
-
-如果你只打算使用 `Board::KeyDown`，你可以跳过本小节，关于如何得知自己是否按下按键的解决方案在下一小节。本文的余下部分也将使用 `Board::KeyDown`，不过我并不否认 `Sexy::WidgetManager::KeyDown` 非常强大，对于想在关卡外截获按键很有帮助
-
-为什么要 hook `Sexy::WidgetManager::KeyDown` ？
-
-这是控件管理器管理的按键按下监听，优先级比 `Board::KeyDown` 高得多，甚至在游戏刚打开时就在监听，尽管使用这个函数刷出僵尸需要额外判断是否在关卡内，但 hook 这个函数相当的有意思且复杂
-
-##### 初见端倪
-
-我们来看看这个函数的签名
-
-![什么鬼？](hexo-post-pvz-modify-strange-func.png)
-
-参数居然通过 `eax` 和 `ecx` 传递？不符合任何调用约定！
-
-!!!anote
-    这其实并不是因为软件作者不遵守约定
-
-    编译器在编译时，会进行很多优化，例如在这里，编译器也许认为参数完全没有必要用栈传递，所以优化为了一种奇怪的调用，看起来很奇怪，但是运行时不会有任何问题。
-
-在这篇文章里，我们编写的 hook 函数几乎都依赖原函数的签名，但这个函数根本不能直接用已有的签名
-
-先把 hook 的老几样写好
-
-```Rust
-use std::ffi::c_void;
-
-/// `WidgetManager::KeyDown` 的地址
-const ADDR_WIDGET_MANAGER_KEY_DOWN: *mut c_void = 0x00539660 as _;
-/// `WidgetManager::KeyDown` 的签名
-///
-/// 由于不是规范调用，参数没有意义，只是作为标注
-type SignWidgetManagerKeydown = fn(
-    this: *mut c_void,
-    key: i32,
-) -> u8;
-/// `WidgetManager::KeyDown` 的跳板
-static mut ORIGINAL_WIDGET_MANAGER_KEY_DOWN: Option<SignWidgetManagerKeydown> = None;
-
-/// `WidgetManager::KeyDown` 的 hook 函数
-extern "stdcall" fn widget_manager_keydown(
-    this: *mut c_void, 
-    keycode: i32, 
-) -> u8 {
-    // 由于非标准函数没法直接调用，先留空
-    todo!()
-}
-```
-
-至于如何解决调用问题？我们需要两个帮助函数。
-
-##### KeyDownHelper
-
-第一个帮助函数，用来把本在寄存器中的参数压栈，这样我们就可以使用 `stdcall` 约定来从栈中提取参数，并负责回传函数的返回值。
-
-普通的函数没法做到这一点，因为无论如何都有可能破坏 `eax` 和 `ecx` 的内容（这俩寄存器是易失性寄存器，调用函数基本意味着函数会破坏他们的内容）。我们必须在调用函数前保存他们
-
-这需要编写一个[裸函数](https://docs.rs/naked-function/latest/naked_function/attr.naked.html)
-
-!!!attention
-
-    使用裸函数就意味着我们需要手动管理普通函数调用时候发生的所有事情，缺少任何部分都会直接导致程序崩溃
-
-    裸函数内**只能**使用内联汇编，无法使用常规代码
-
-    编写的时候请万分小心
-
-```Rust
-use std::arch::naked_asm;
-
-/// 从非标准调用中提取参数的辅助函数
-#[unsafe(naked)]
-extern "C" fn KeyDownHelper() {
-    naked_asm!(
-        // 压栈 usercall 参数
-        "push ecx",
-        "push eax",
-        // 调用 hook 函数
-        "call {hook}",
-        // 返回
-        "ret",
-
-        // 传入 hook 函数符号地址
-        hook = sym widget_manager_keydown,
-    )
-}
-```
-
-这个裸函数首先压栈了 `ecx` 与 `eax` （按照 `stdcall` 调用约定参数从右往左入栈，我们第一个参数是 `this`，而 `this` 位于 `eax` 寄存器），之后 `call` 调用我们的函数，这就做到了一个与 `stdcall` 的转换。由于函数的返回值会存储在 `eax` 中，这和 `Sexy::WidgetManager::KeyDown` 的行为一致，所以无需编写更多操作。（如果你想可以写一个提示用的 `mov eax, eax`，哈哈哈哈）
-
-顺便写一下下钩子的函数，这里指向 `KeyDownHelper`
-
-```Rust
-use anyhow::Result;
-use minhook::MinHook;
-
-/// 下钩子
-pub fn init_hooks() -> Result<()> {
-    unsafe {
-        let trampoline = MinHook::create_hook(
-            ADDR_WIDGET_MANAGER_KEY_DOWN, 
-            KeyDownHelper as _
-        )?;
-
-        ORIGINAL_WIDGET_MANAGER_KEY_DOWN = Some(std::mem::transmute(trampoline));
-
-        MinHook::enable_all_hooks()?;
-    }
-
-    Ok(())
-}
-```
-
-##### KeyDownWrapper
-
-现在我们劫持了原函数的调用，但如果不调用原函数，就会让所有按键都没反应。这可不是我们的目的
-
-为了调用这个奇怪的函数，我们可以编写一个包装，来将 `stdcall` 转换回它期望的内容
-
-原函数那放在易失性寄存器中的参数已经被安全转移到了我们的函数，因此我们可以编写一个正常的 `stdcall` 函数来调用原函数
-
-```Rust
-/// 回调辅助函数
-pub extern "stdcall" fn KeyDownWrapper(
-    this: *mut c_void, 
-    key: i32
-) -> u8 {
-    unsafe {
-        let result: u32;
-        asm!(
-            // 把参数放入原函数期望的寄存器中
-            "mov ecx, {key}",
-            "mov eax, {this}",
-            // 调用原函数
-            "call {func}",
-            // 提取返回值
-            "mov {result}, eax",
-
-            key = in(reg) key,
-            this = in(reg) this,
-            func = in(reg) ORIGINAL_WIDGET_MANAGER_KEY_DOWN.unwrap(),
-            result = out(reg) result,
-        );
-        result as _
-    }
-}
-```
-
-这里使用了普通的内联汇编，不使用裸函数是因为前后的调用约定都是标准的，没有必要手搓，只有在调用原函数的那部分才需要精准操作寄存器
-
-于是在我们的 hook 函数中，可以直接这样调用
-
-```Rust
-/// `WidgetManager::KeyDown` 的 hook 函数
-extern "stdcall" fn widget_manager_keydown(
-    this: *mut c_void, 
-    keycode: i32, 
-) -> u8 {
-    KeyDownWrapper(this, keycode)
-}
-```
-
-至此，我们便做到了对这个奇怪函数的 hook
 
 ### 我按下了哪个键？
 
@@ -672,3 +518,427 @@ extern "thiscall" fn board_keydown(
     }
 }
 ```
+
+### 死灵法师秘籍
+
+要刷出一只僵尸，先要在僵尸数组中分配它的内存
+
+#### 分配僵尸内存
+
+我们可以使用这个函数
+
+![*念咒*](hexo-post-pvz-modify-alloc-zombie.png)
+
+
+我们来看看这个函数的签名
+
+![什么鬼？](hexo-post-pvz-modify-strange-arg.png)
+
+有个参数居然通过 `esi` 寄存器传递？这不符合调用约定
+
+!!!anote
+    这其实并不是因为软件作者不遵守约定
+
+    编译器在编译时，会进行很多优化，例如在这里，编译器也许认为参数完全没有必要用栈传递，所以优化为了一种奇怪的调用，看起来很奇怪，但是运行时不会有任何问题。
+
+在这篇文章里，我们编写的 hook 函数几乎都要写上原函数的调用约定，但这个函数根本不能直接用已有的调用约定
+
+先把 hook 的老几样写好
+
+```Rust
+use std::ffi::c_void;
+
+/// 定义一个别名避免看差了
+type Zombie = c_void;
+
+/// `DataArray::DataArrayAlloc` 构造函数的地址
+const ADDR_DATA_ARRAY_ALLOC: *mut c_void = 0x0041DDA0 as _;
+/// `DataArray::DataArrayAlloc` 构造函数的签名
+///
+/// 由于不是标准调用，这个签名只能用作标注，没有实际作用
+type SignDataArrayAlloc = fn(
+    this: *mut c_void,
+) -> *mut Zombie;
+/// `DataArray::DataArrayAlloc` 构造函数的跳板
+static mut ORIGINAL_DATA_ARRAY_ALLOC: Option<SignWidgetManagerConstructor> = None;
+
+/// `DataArray::DataArrayAlloc` 的 hook 函数
+extern "stdcall" fn data_array_alloc(
+    this: c_void,
+) -> *mut Zombie {
+    // 由于非标准函数没法直接调用，先留空
+    todo!()
+}
+```
+
+至于如何解决调用问题？我们需要两个帮助函数。
+
+##### DataArrayAllocHelper
+
+第一个帮助函数，用来把本在寄存器中的参数压栈，这样我们就可以使用 `stdcall` 约定来从栈中提取参数，并负责回传函数的返回值。
+
+普通的函数没法做到这一点，因为极有可能破坏寄存器与栈的内容。我们必须在调用函数前保存他们
+
+这需要编写一个[裸函数](https://docs.rs/naked-function/latest/naked_function/attr.naked.html)
+
+!!!attention
+
+    使用裸函数就意味着我们需要手动管理普通函数调用时候发生的所有事情，缺少任何部分都会直接导致程序崩溃
+
+    裸函数内**只能**使用内联汇编，无法使用常规代码
+
+    编写的时候请万分小心
+
+```Rust
+use std::arch::naked_asm;
+
+/// 从非标准调用中提取参数的辅助函数
+#[unsafe(naked)]
+extern "stdcall" fn DataArrayAllocHelper() {
+    naked_asm!(
+        // 压栈 esi 作为参数
+        "push esi",
+        // 调用 hook 函数
+        "call {hook}",
+        // 返回
+        "ret",
+
+        // 传入 hook 函数符号地址
+        hook = sym data_array_alloc,
+    )
+}
+```
+
+这个裸函数首先压栈了 `esi`，之后 `call` 调用我们的函数，这就做到了一个与 `stdcall` 的转换。由于函数的返回值会存储在 `eax` 中，这和 `DataArray::DataArrayAlloc` 的行为一致，所以无需编写更多操作。（如果你想可以写一个提示用的 `mov eax, eax`，哈哈哈哈）
+
+顺便写一下下钩子的函数，这里指向 `DataArrayAllocHelper`
+
+```Rust
+use anyhow::Result;
+use minhook::MinHook;
+
+/// 下钩子
+pub fn init_hooks() -> Result<()> {
+    unsafe {
+        let trampoline = MinHook::create_hook(
+            ADDR_DATA_ARRAY_ALLOC, 
+            DataArrayAllocHelper as _
+        )?;
+
+        ORIGINAL_DATA_ARRAY_ALLOC = Some(std::mem::transmute(trampoline));
+
+        MinHook::enable_all_hooks()?;
+    }
+
+    Ok(())
+}
+```
+
+##### DataArrayAllocWrapper
+
+现在我们劫持了原函数的调用，但如果不调用原函数，就会让所有僵尸都没法被分配。这可不是我们的目的
+
+为了调用这个奇怪的函数，我们可以编写一个包装，来将 `stdcall` 转换回它期望的内容
+
+原函数那放在 `esi` 中的参数已经被安全转移到了我们的函数，因此我们可以编写一个正常的 `stdcall` 函数来调用原函数
+
+!!!attention "注意非标准调用约定函数的区别"
+
+    我非常推荐你使用 IDA[^8] 之类的工具去查看非标准调用约定函数的签名
+
+    这相当的重要，否则会绕很多远路
+
+    关于软件的使用方法，可以通过搜索引擎搜索教程，还挺多的
+
+    这里我的查看结果如下
+
+    ![注意调用约定为 __usercall](hexo-post-pvz-modify-strange-func-2.png)
+
+    这意味着这个非标准调用约定需要我们在调用完函数后自己清理栈中的参数[^9]
+
+    不过这个 `usercall` 并没有用栈传递参数，所以不用管它
+
+
+```Rust
+/// 回调辅助函数
+pub extern "stdcall" fn DataArrayAllocWrapper(
+    this: *mut c_void, 
+) -> *mut Zombie {
+    unsafe {
+        let result;
+        asm!(
+            // 保存 esi
+            "push esi",
+            // 把参数放入原函数期望的寄存器中
+            "mov esi, {this}",
+            // 调用原函数
+            "call {func}",
+            // 恢复 esi
+            "pop esi",
+            // 提取返回值
+            "mov {result}, eax",
+
+            this = in(reg) this,
+            func = in(reg) ORIGINAL_DATA_ARRAY_ALLOC.unwrap(),
+            result = out(reg) result,
+        );
+        result
+    }
+}
+```
+
+这里使用了普通的内联汇编，不使用裸函数是因为前后的调用约定都是标准的，没有必要手搓，只有在调用原函数的那部分才需要精准操作寄存器
+
+保存 `esi` 寄存器是因为它是非易失性寄存器[^10]
+
+于是在我们的 hook 函数中，可以直接这样调用
+
+```Rust
+/// `DataArray::DataArrayAlloc` 的 hook 函数
+pub extern "stdcall" fn data_array_alloc(
+    this: *mut c_void,
+) -> *mut Zombie {
+    println!("alloc zombie");
+    DataArrayAllocWrapper(this)
+}
+```
+
+至此，我们便做到了对这个奇怪函数的 hook
+
+#### 初始化僵尸
+
+查阅函数表，我们可以选择这个函数初始化刚分配的僵尸内存
+
+![还有你的兄弟](hexo-post-pvz-modify-init-zombie.png)
+
+聪明的你可能注意到了，这个函数也有通过寄存器传递的参数，所以我们仍然需要编写辅助函数
+
+以下是完整的 hook 代码，其中的注释标注了需要关注的点
+
+```Rust
+use anyhow::Result;
+use minhook::MinHook;
+
+/// `Zombie::ZombieInitialize` 的地址
+const ADDR_ZOMBIE_ZOMBIE_INITIALIZE: *mut c_void = 0x00522580 as _;
+/// `Zombie::ZombieInitialize` 的签名
+/// 
+/// 仅标注用
+type SignZombieZombieInitialize = fn(
+    this: *mut Zombie,
+    theRow: i32,
+    theZombieType: i32,
+    theVariant: BOOL,
+    theParentZombie: *mut Zombie,
+    theFromWave: i32,
+);
+/// `Zombie::ZombieInitialize` 的跳板
+static mut ORIGINAL_ZOMBIE_ZOMBIE_INITIALIZE: Option<SignZombieZombieInitialize> = None;
+
+/// hook 函数
+pub extern "stdcall" fn zombie_zombie_initialize(
+    this: *mut Zombie,
+    theRow: i32,
+    theZombieType: i32,
+    theVariant: BOOL,
+    theParentZombie: *mut Zombie,
+    theFromWave: i32,
+) {
+    println!("初始化 行 {} 类型 {} 来自第 {} 波", theRow, theZombieType, theFromWave);
+    ZombieInitializeWrapper(
+        this,
+        theRow,
+        theZombieType,
+        theVariant,
+        theParentZombie,
+        theFromWave
+    );
+}
+
+/// 从 `usercall` 中提取参数的辅助函数
+#[unsafe(naked)]
+extern "stdcall" fn ZombieInitializeHelper() {
+    naked_asm!(
+        // 压栈 usercall 参数
+        "push eax",
+        // 修正参数位置
+        // 由于压入新参数后，和原参数之间隔着 call 指令压入的栈地址和返回地址
+        // 这里进行一个三个栈单位的旋转操作
+        //
+        // 压入 eax 后栈原本的样子
+        // [原参数2]
+        // [原参数1]
+        // [原栈地址]
+        // [返回地址]
+        // [压入的eax]
+        "mov eax, [esp]",
+        "xchg eax, [esp+8]",
+        "xchg eax, [esp+4]",
+        "mov [esp], eax",
+        // 旋转后
+        // [原参数2]
+        // [原参数1]
+        // [压入的eax]
+        // [原栈地址]
+        // [返回地址]
+
+        // 调用 hook 函数
+        "jmp {hook}",
+
+        hook = sym zombie_zombie_initialize,
+    )
+}
+
+/// 回调辅助函数
+pub extern "stdcall" fn ZombieInitializeWrapper(
+    this: *mut Zombie,
+    theRow: i32,
+    theZombieType: i32,
+    theVariant: BOOL,
+    theParentZombie: *mut Zombie,
+    theFromWave: i32,
+) {
+    unsafe {
+        asm!(
+            // 调用原函数
+            "push {}",
+            "push {}",
+            "push {}",
+            "push {}",
+            "push {}",
+            "call dword ptr {func}",
+            in(reg) theFromWave,
+            in(reg) theParentZombie,
+            in(reg) theVariant.0,
+            in(reg) theZombieType,
+            in(reg) this,
+            // 将 theRow 放回它需要的 eax
+            in("eax") theRow,
+            func = sym ORIGINAL_ZOMBIE_ZOMBIE_INITIALIZE,
+        );
+    }
+}
+
+/// 下钩子
+pub fn init_hooks() -> Result<()> {
+    unsafe {
+        let trampoline = MinHook::create_hook(
+            ADDR_ZOMBIE_ZOMBIE_INITIALIZE, 
+            ZombieInitializeHelper as _
+        )?;
+
+        ORIGINAL_ZOMBIE_ZOMBIE_INITIALIZE = Some(std::mem::transmute(trampoline));
+
+        MinHook::enable_all_hooks()?;
+    }
+
+    Ok(())
+}
+```
+
+#### 是时候召唤了
+
+我们的目的是按下按键刷出僵尸，这次就选 `Z` 键
+
+根据调试可以知道，`Z` 键的~~花语~~键码是 `90`(`0x5a`)
+
+回到我们的 `Board::KeyDown` hook 函数
+
+在里边加上对键码的判断，以及分配僵尸内存、初始化的一条龙服务
+
+!!!anote
+
+    分配僵尸内存需要一个 `DataArray*`
+
+    你可以通过访问偏移表[^3]来查看
+
+    ![偏移表](hexo-post-pvz-modify-board-offset.png)
+
+    由于我们已经有 `Board*`（也就是 `Board::KeyDown` 函数参数的 `this`） ，可以不管这个 0x768
+
+    如图中所示，`DataArray*` 位于 `Board*` + `0x90`
+
+```Rust
+extern "thiscall" fn board_keydown(
+    this: *mut c_void, 
+    keycode: i32
+) {
+    match keycode {
+        65 => {
+            // 把指针转换为整数方便计算
+            // 算完了转换回去
+            let array = ((this as u32) + 0x90) as *mut c_void;
+            // 分配僵尸内存
+            let zombie = data_array_alloc(
+                array
+            );
+            // 初始化僵尸
+            zombie_zombie_initialize(
+                // 未初始化的僵尸区域
+                zombie,
+                // 第一行
+                0,
+                // 僵尸id 0，也就是普通僵尸
+                0,
+                // 填 false 就对了
+                false.into(),
+                // 没有父级僵尸
+                0 as _,
+                // 来自第 0 波
+                0
+            )
+        }
+        _ => (),
+    }
+
+    unsafe {
+        // 回调
+        ORIGINAL_BOARD_KEYDOWN.unwrap()(
+            this, 
+            keycode
+        );
+    }
+}
+```
+
+!!!attention
+
+    初始化僵尸必须在分配内存的同一帧中进行
+
+    否则下一帧游戏尝试绘制僵尸时会遇到空指针或者除0错误
+
+现在打开游戏，进入关卡，疯狂地按 `Z`，你应该会看到第一行开始源源不断涌出僵尸
+
+![ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ](hexo-post-pvz-modify-too-many-zombies.png)
+
+## 后记
+
+写这篇文章时真的是相当费劲，我几乎是在一边重写以前的项目一遍编写文档
+
+实际上文章里很多概念的理解都源于大量的尝试和经验的积累，如果你有兴趣去做它，请务必多多实操，亲自去探索它
+
+如果这篇文章的任何地方有帮到你，我很荣幸
+
+如果没有，也感谢你愿意分出精力去阅读我的文章
+
+---
+
+[^1]: 三言两语讲不完，有关这项技术还请使用搜索引擎或者AI进行详细了解
+
+[^2]: 函数表 https://func.dyj333.cn/
+
+[^3]: 内存基址与偏移 https://wiki.pvz1.com/doku.php?id=%E6%8A%80%E6%9C%AF:%E5%86%85%E5%AD%98%E5%9F%BA%E5%9D%80
+
+[^4]: 指对特定函数进行 hook 操作
+
+[^5]: DLL入口点 https://learn.microsoft.com/zh-cn/windows/win32/dlls/dllmain
+
+[^6]: 描述函数的名称、参数类型、参数个数和返回类型
+
+[^7]: 指如何正确传递参数，x86程序常用的 `stdcall` 参数从右往左入栈，而 `thiscall` 除了 `this` 参数在 `ecx` 寄存器中其他与 `stdcall` 一致。参阅 https://learn.microsoft.com/zh-cn/cpp/cpp/calling-conventions?view=msvc-170
+
+[^8]: 官网 https://hex-rays.com/ida-pro
+
+[^9]: 一个函数调用完毕后，通常会自动清理压入栈中的参数来达到栈平衡。在 IDA 的反汇编中，`__usercall` 代表需要我们清理栈，`__userpurge` 代表不需要我们清理栈
+
+[^10]: 非易失性寄存器表示这个寄存器在函数调用前后不应该被破坏，我们需要负责确保这一点。于此相反的还有可以随便用的易失性寄存器
