@@ -15,4 +15,4 @@ tags:
 
 - [x] 匿名提问页面
 - [ ] 首页一言
-- [ ] Minecraft 服务器在线地图
+- [x] Minecraft 服务器在线地图
