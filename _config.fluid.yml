@@ -70,8 +70,8 @@ links:
       }
     - {
         title: "Yasaitori",
-        intro: "Yasaitori's Nest",
-        link: "https://www.yatori.fun/",
-        avatar: "https://www.yatori.fun/_nuxt/icon.DEhTY4Pf.jpg",
+        intro: "Toriest",
+        link: "https://yatori.cc/",
+        avatar: "https://avatars.githubusercontent.com/u/118044114",
       }
   default_avatar: /img/avatar.png
