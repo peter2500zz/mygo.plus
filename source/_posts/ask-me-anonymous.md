@@ -20,7 +20,7 @@ tags:
 
 如果你愿意留下邮箱的话，在我回复你的时候会收到通知，当然不愿意的话就只好定期访问消息页面查看了。
 
-![提问页](hexo-post-ask-me-anonymous-echo.jpg)
+![提问页](https://cdn.mygo.plus:2500/hexo/posts/ask-me-anonymous/echo.jpg)
 
 点击 [这里](https://echo.mygo.plus/) 或者导航栏的 **信箱** 按钮来访问。
 

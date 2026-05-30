@@ -14,7 +14,7 @@ tags:
 
 那段时间碰巧在研究以前用剩下的 esp32c3 开发板，我就寻思要不自己也整一个？正好我朋友也有这个想法。
 
-![共犯](chat-history.png)
+![共犯](https://cdn.mygo.plus:2500/hexo/posts/my-hitbox/chat-history.png)
 
 ## v0.0.1
 
@@ -22,7 +22,7 @@ tags:
 
 在经过两天的编写与蹩脚的接线后，第一个看起来像 Hitbox 的谜之设备诞生了：
 
-![你就说指令表帅不帅吧](hitbox-like-thing.gif)
+![你就说指令表帅不帅吧](https://cdn.mygo.plus:2500/hexo/posts/my-hitbox/hitbox-like-thing.gif)
 
 但很显然看起来帅并没有用，尤其是我对怎么向电脑发送按键信号一无所知。之前研究 Misc 时了解过 USB 设备好像会向计算机发送 HID 信号，只可惜 esp32c3 没办法直接发送 HID。
 
@@ -40,8 +40,8 @@ tags:
 
 经过一些扩展，我的 Hitbox 一共需要 17 个 GPIO，而 Pico mini 加上 I2C 正好足够 17 个。虽然画一个全都是开关的电路板很奇怪但胜在有意思。
 
-![简单的电路图](elec.png)
+![简单的电路图](https://cdn.mygo.plus:2500/hexo/posts/my-hitbox/elec.png)
 
 顺带一提画 PCB 的时候还学会了建模，画画 CAD 还是很有意思的。
 
-![二阶导数希罗（右下）](pcb.png)
+![二阶导数希罗（右下）](https://cdn.mygo.plus:2500/hexo/posts/my-hitbox/pcb.png)

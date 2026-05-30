@@ -29,7 +29,7 @@ char __userpurge Plant::FindTargetAndFire(
 
 但我其实想的是不管有没有目标，都能进行射击。话不多说看一眼控制流：
 
-![很显然需要走右边](in-flow.png)
+![很显然需要走右边](https://cdn.mygo.plus:2500/hexo/posts/fake-prologue/in-flow.png)
 
 绿色的部分是 IDA 自动标注的 `Plant::FindTargetZombie(...)` 调用汇编指令，需要注意的是这个函数为 `thiscall` 调用约定。
 

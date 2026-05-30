@@ -1,8 +1,12 @@
-favicon: /img/me.png
+favicon: https://cdn.mygo.plus:2500/hexo/me.png
 
 custom_css:
   - https://cdn.jsdelivr.net/npm/@mdi/font/css/materialdesignicons.min.css
-  - /css/admonition.css
+  - https://cdn.mygo.plus:2500/hexo/css/admonition.css
+
+lazyload:
+  enable: true
+  loading_img: https://cdn.mygo.plus:2500/hexo/default/loading.gif
 
 navbar:
   blog_title: Baro my GO plus!
@@ -18,7 +22,8 @@ navbar:
     - { key: "about", link: "/about/", icon: "iconfont icon-user-fill" }
 
 about:
-  avatar: /img/me.png
+  banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
+  avatar: https://cdn.mygo.plus:2500/hexo/me.png
   name: "Peter Shen"
   intro: "error[E0277]: the size for values of type `life` cannot be known at compilation time"
   icons:
@@ -44,6 +49,7 @@ about:
 #     # loop: false # 是否循环播放效果
 
 index:
+  banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
   slogan:
     enable: true
     text: 火星上有什么？
@@ -54,7 +60,14 @@ index:
     #   headers: {}
     #   keys: ["hitokoto"]
 
+post:
+  banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
+
+tag:
+  banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
+
 links:
+  banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
   items:
     - {
         title: "梦都",
@@ -74,4 +87,4 @@ links:
         link: "https://yatori.cc/",
         avatar: "https://avatars.githubusercontent.com/u/118044114",
       }
-  default_avatar: /img/avatar.png
+  default_avatar: https://cdn.mygo.plus:2500/hexo/default/avatar.png

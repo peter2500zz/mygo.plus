@@ -6,7 +6,7 @@ tags:
   - Hook
 lang: zh
 date: 2025-12-06 00:25:55
-banner_img: img/hexo-post-pvz-modify-bg.png
+banner_img: https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/bg.png
 ---
 
 
@@ -154,7 +154,7 @@ int my_cool_func(int a, int b) {
 
 查询函数表，可以找到在游戏关卡内生成掉落物的函数签名[^6]
 
-![别问我是怎么知道是这个函数的，问就是 try it](hexo-post-pvz-modify-add-coin-func.png)
+![别问我是怎么知道是这个函数的，问就是 try it](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/add-coin-func.png)
 
 !!!anote
 
@@ -298,7 +298,7 @@ dlls:
 
 不得不承认这个过程很戳我的笑点，发出了一声阳光的声音，而我们想要的阳光根本没个影子
 
-![哈哈哈哈哈哈哈哈哈](hexo-post-pvz-modify-no-sun-no-life.gif)
+![哈哈哈哈哈哈哈哈哈](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/no-sun-no-life.gif)
 
 如果你接着打完了这关（没有阳光还能做到你也不是一般人），你会发现你其实打不完这关，过关的植物卡、钱袋、奖杯，全都消失了！
 
@@ -379,7 +379,7 @@ extern "thiscall" fn board_add_coin(
 
 或者你想的话，当然可以把阳光改成钻石！
 
-![现在谁才是疯狂戴夫？](hexo-post-pvz-modify-better-than-sun.png)
+![现在谁才是疯狂戴夫？](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/better-than-sun.png)
 
 ## 更复杂一点的注入
 
@@ -397,7 +397,7 @@ extern "thiscall" fn board_add_coin(
 
 pvz 中有许多会因为按键按下而被触发的函数，这里我们主要看这个函数
 
-![这个函数并不在意你是薄膜键盘还是机械键盘](hexo-post-pvz-modify-keydown.png)
+![这个函数并不在意你是薄膜键盘还是机械键盘](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/keydown.png)
 
 通过观察函数的参数，第一个从 `ecx` 寄存器传递，其他的通过栈传递，说明这是一个 `thiscall` 调用约定的类成员函数
 
@@ -527,12 +527,12 @@ extern "thiscall" fn board_keydown(
 
 我们可以使用这个函数
 
-![*念咒*](hexo-post-pvz-modify-alloc-zombie.png)
+![*念咒*](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/alloc-zombie.png)
 
 
 我们来看看这个函数的签名
 
-![什么鬼？](hexo-post-pvz-modify-strange-arg.png)
+![什么鬼？](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/strange-arg.png)
 
 有个参数居然通过 `esi` 寄存器传递？这不符合调用约定
 
@@ -652,7 +652,7 @@ pub fn init_hooks() -> Result<()> {
 
     这里我的查看结果如下
 
-    ![注意调用约定为 __usercall](hexo-post-pvz-modify-strange-func-2.png)
+    ![注意调用约定为 __usercall](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/strange-func-2.png)
 
     这意味着这个非标准调用约定需要我们在调用完函数后自己清理栈中的参数[^9]
 
@@ -709,7 +709,7 @@ pub extern "stdcall" fn data_array_alloc(
 
 查阅函数表，我们可以选择这个函数初始化刚分配的僵尸内存
 
-![还有你的兄弟](hexo-post-pvz-modify-init-zombie.png)
+![还有你的兄弟](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/init-zombie.png)
 
 聪明的你可能注意到了，这个函数也有通过寄存器传递的参数，所以我们仍然需要编写辅助函数
 
@@ -852,7 +852,7 @@ pub fn init_hooks() -> Result<()> {
 
     你可以通过访问偏移表[^3]来查看
 
-    ![偏移表](hexo-post-pvz-modify-board-offset.png)
+    ![偏移表](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/board-offset.png)
 
     由于我们已经有 `Board*`（也就是 `Board::KeyDown` 函数参数的 `this`） ，可以不管这个 0x768
 
@@ -909,7 +909,7 @@ extern "thiscall" fn board_keydown(
 
 现在打开游戏，进入关卡，疯狂地按 `Z`，你应该会看到第一行开始源源不断涌出僵尸
 
-![ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ](hexo-post-pvz-modify-too-many-zombies.png)
+![ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ](https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/too-many-zombies.png)
 
 ## 后记
 
