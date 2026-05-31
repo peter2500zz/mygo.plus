@@ -1,7 +1,6 @@
 ---
 title: 赛博信箱
 date: 2025-12-01 11:10:34
-lang: zh
 tags: 
     - 杂谈
     - Rust

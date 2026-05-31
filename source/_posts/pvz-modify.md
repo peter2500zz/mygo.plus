@@ -4,7 +4,6 @@ tags:
   - Rust
   - 内存
   - Hook
-lang: zh
 date: 2025-12-06 00:25:55
 banner_img: https://cdn.mygo.plus:2500/hexo/posts/pvz-modify/bg.png
 ---

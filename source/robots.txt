@@ -1,3 +1,4 @@
-# 事实上cloudflare已经有这功能了
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://mygo.plus/sitemap.xml

@@ -1,7 +1,6 @@
 ---
 title: 我与我的服务器
 date: 2026-05-30 22:27:37
-lang: zh
 tags:
     - 杂谈
     - Web

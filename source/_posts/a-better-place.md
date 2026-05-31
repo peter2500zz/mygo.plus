@@ -1,8 +1,6 @@
 ---
 title: 这个网站有格调吗？
 date: 2025-11-27 21:13:27
-updated: 
-lang: zh
 tags:
     - 未来计划
 ---

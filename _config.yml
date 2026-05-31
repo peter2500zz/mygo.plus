@@ -5,7 +5,7 @@
 # Site
 title: 晴雨表
 subtitle: ''
-description: ''
+description: '个人博客，分享技术、游戏与生活'
 keywords:
 author: Peter Shen
 language: zh-CN
@@ -14,7 +14,7 @@ timezone: 'Asia/Shanghai'
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
 url: https://mygo.plus
-permalink: articles/:lang/:title/
+permalink: articles/:title/
 permalink_defaults:
   - lang: zh
 pretty_urls:
@@ -102,6 +102,10 @@ ignore:
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
 theme: fluid
+
+sitemap:
+  path: sitemap.xml
+  rel: true
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment
