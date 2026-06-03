@@ -24,8 +24,8 @@ navbar:
 about:
   banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
   avatar: https://cdn.mygo.plus:2500/hexo/me.png
-  name: "Peter Shen"
-  intro: "error[E0277]: the size for values of type `life` cannot be known at compilation time"
+  name: "朝仓彩玲"
+  intro: "<i>All those moments will be lost in time, like tears in rain.</i>"
   icons:
     - {
         class: "iconfont icon-github-fill",
