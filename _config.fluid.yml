@@ -60,6 +60,10 @@ index:
     #   headers: {}
     #   keys: ["hitokoto"]
 
+
+page404:
+  banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
+
 post:
   banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
 
