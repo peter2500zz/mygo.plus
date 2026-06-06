@@ -22,7 +22,7 @@ navbar:
     - { key: "about", link: "/about/", icon: "iconfont icon-user-fill" }
 
 about:
-  banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
+  banner_img: https://cdn.mygo.plus:2500/hexo/lee.webp
   avatar: https://cdn.mygo.plus:2500/hexo/me.png
   name: "朝仓彩玲"
   intro: "<i>All those moments will be lost in time, like tears in rain.</i>"
@@ -49,7 +49,7 @@ about:
 #     # loop: false # 是否循环播放效果
 
 index:
-  banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
+  banner_img: https://cdn.mygo.plus:2500/hexo/geebar.webp
   slogan:
     enable: true
     text: 火星上有什么？
@@ -71,7 +71,7 @@ tag:
   banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
 
 links:
-  banner_img: https://cdn.mygo.plus:2500/hexo/default/default.png
+  banner_img: https://cdn.mygo.plus:2500/hexo/friends.webp
   items:
     - {
         title: "梦都",
